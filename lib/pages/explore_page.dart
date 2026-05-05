@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:french_gallery/pages/artist_page.dart';
+import 'package:french_gallery/pages/ticketing_page.dart';
+import 'package:get/get.dart';
 
 class ExplorePage extends StatefulWidget {
   const ExplorePage({super.key});
@@ -33,7 +36,7 @@ class _ExplorePageState extends State<ExplorePage> {
                     style: TextStyle(fontSize: 32, color: Color(0xffffffff)),
                   ),
                   InkWell(
-                    onTap: () => ,
+                    onTap: () => Get.to(() => TicketingPage()),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       spacing: 12,
@@ -142,6 +145,7 @@ class _ExplorePageState extends State<ExplorePage> {
                           ),
                         ),
                         InkWell(
+                          onTap: () => Get.to(() => ArtistPage()),
                           child: Container(
                             height: 60,
                             color: Color(0xffd29f1c),
