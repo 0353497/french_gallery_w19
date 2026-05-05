@@ -12,10 +12,10 @@ class ExhibitPage extends StatefulWidget {
 class _ExhibitPageState extends State<ExhibitPage> {
   final PageController pageController = PageController(initialPage: 1);
   int get selectedIndex {
-    if (pageController.positions.isEmpty) {
+    if (!pageController.hasClients) {
       return pageController.initialPage;
     }
-    return pageController.page?.toInt() ?? 1;
+    return pageController.page?.toInt() ?? pageController.initialPage;
   }
 
   String comment = "";
@@ -30,12 +30,18 @@ class _ExhibitPageState extends State<ExhibitPage> {
       artworks = data;
       setState(() {
         isLoading = false;
-        comment = artworks[selectedIndex]["comment"] ?? "";
+      });
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && artworks.isNotEmpty) {
+          setState(() {
+            comment = artworks[selectedIndex]["comment"] ?? "";
+          });
+        }
       });
     });
 
     pageController.addListener(() {
-      if (artworks.isNotEmpty) {
+      if (artworks.isNotEmpty && pageController.hasClients) {
         setState(() {
           comment = artworks[selectedIndex]["comment"] ?? "";
         });
@@ -60,41 +66,47 @@ class _ExhibitPageState extends State<ExhibitPage> {
             child: SizedBox(
               width: Get.width - 100,
               height: Get.height * .65,
-              child: PageView(
-                controller: pageController,
-                physics: BouncingScrollPhysics(),
-                children: [
-                  Transform.rotate(
-                    angle: (-pageController.offset / Get.width),
-                    child: FirstCard(
-                      title: artworks.first["title"],
-                      bordAt: artworks.first["born_at"],
-                      years: artworks.first["years"],
-                      image:
-                          'assets/module_c_am/media-files/images/leonardo_da_vinci/mona_lisa.jpg',
-                    ),
-                  ),
-                  SecondCard(
-                    title: artworks[1]["title"],
-                    bordAt: artworks[1]["born_at"],
-                    years: artworks[1]["years"],
-                    image:
-                        'assets/module_c_am/media-files/images/leonardo_da_vinci/lady_ermine.jpg',
-                  ),
-                  Transform.rotate(
-                    angle:
-                        ((pageController.offset -
-                            Get.width * pageController.offset) /
-                        Get.width),
-                    child: FirstCard(
-                      title: artworks.last["title"],
-                      bordAt: artworks.last["born_at"],
-                      years: artworks.last["years"],
-                      image:
-                          'assets/module_c_am/media-files/images/leonardo_da_vinci/litta_madonna.jpg',
-                    ),
-                  ),
-                ],
+              child: AnimatedBuilder(
+                animation: pageController,
+                builder: (context, child) {
+                  final double baseOffset = pageController.hasClients
+                      ? pageController.offset
+                      : (pageController.initialPage * Get.width);
+
+                  return PageView(
+                    controller: pageController,
+                    physics: BouncingScrollPhysics(),
+                    children: [
+                      Transform.rotate(
+                        angle: (-baseOffset / Get.width),
+                        child: FirstCard(
+                          title: artworks.first["title"],
+                          bordAt: artworks.first["born_at"],
+                          years: artworks.first["years"],
+                          image:
+                              'assets/module_c_am/media-files/images/leonardo_da_vinci/mona_lisa.jpg',
+                        ),
+                      ),
+                      SecondCard(
+                        title: artworks[1]["title"],
+                        bordAt: artworks[1]["born_at"],
+                        years: artworks[1]["years"],
+                        image:
+                            'assets/module_c_am/media-files/images/leonardo_da_vinci/lady_ermine.jpg',
+                      ),
+                      Transform.rotate(
+                        angle: ((baseOffset - Get.width * 2) / Get.width),
+                        child: FirstCard(
+                          title: artworks.last["title"],
+                          bordAt: artworks.last["born_at"],
+                          years: artworks.last["years"],
+                          image:
+                              'assets/module_c_am/media-files/images/leonardo_da_vinci/litta_madonna.jpg',
+                        ),
+                      ),
+                    ],
+                  );
+                },
               ),
             ),
           ),
@@ -144,7 +156,7 @@ class FirstCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadiusGeometry.only(
+      borderRadius: BorderRadius.only(
         bottomLeft: Radius.circular(64),
         bottomRight: Radius.circular(64),
       ),
@@ -203,7 +215,7 @@ class SecondCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ClipRRect(
-      borderRadius: BorderRadiusGeometry.only(
+      borderRadius: BorderRadius.only(
         topLeft: Radius.circular(64),
         topRight: Radius.circular(64),
       ),
