@@ -138,13 +138,12 @@ class _HomePageState extends State<HomePage>
                   AnimatedBuilder(
                     animation: _dataAnimation,
                     builder: (context, child) {
-                      return Opacity(
-                        opacity: _dataAnimation.value,
-                        child: Text(
-                          data,
-                          style: TextStyle(color: Colors.white, fontSize: 18),
-                          textAlign: TextAlign.center,
-                        ),
+                      final progress = _dataAnimation.value;
+                      final charCount = (data.length * progress).toInt();
+                      return Text(
+                        data.substring(0, charCount),
+                        style: TextStyle(color: Colors.white, fontSize: 18),
+                        textAlign: TextAlign.center,
                       );
                     },
                   ),
