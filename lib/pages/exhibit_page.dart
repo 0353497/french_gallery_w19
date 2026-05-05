@@ -309,18 +309,16 @@ class _ScrollBasedCommentAnimation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Clamp scroll progress between 0 and 1
     final progress = scrollProgress.clamp(0.0, 1.0);
     final animationCurve = Curves.easeOutCubic.transform(progress);
 
     return Stack(
       alignment: Alignment.center,
       children: [
-        // Current comment fading out and sliding up
         Opacity(
           opacity: 1.0 - animationCurve,
           child: Transform.translate(
-            offset: Offset(0, -20 * animationCurve),
+            offset: Offset(0, 20 * animationCurve),
             child: Text(
               currentComment,
               style: const TextStyle(color: Colors.white, fontSize: 18),
@@ -328,7 +326,6 @@ class _ScrollBasedCommentAnimation extends StatelessWidget {
             ),
           ),
         ),
-        // Next comment fading in and sliding up
         Opacity(
           opacity: animationCurve,
           child: Transform.translate(

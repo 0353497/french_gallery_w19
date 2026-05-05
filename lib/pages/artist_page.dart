@@ -65,6 +65,7 @@ class _ArtistPageState extends State<ArtistPage> {
                           labelColor: Color(0xffd29f1c),
                           unselectedLabelColor: Colors.grey,
                           indicatorColor: Color(0xffd29f1c),
+                          labelStyle: TextStyle(fontSize: 24),
                           dividerColor: Colors.black,
                           tabs: [
                             Tab(text: "Artists"),

@@ -113,7 +113,7 @@ class _HomePageState extends State<HomePage>
                             gradient: LinearGradient(
                               begin: Alignment(0, -1),
                               end: Alignment(0, 1),
-                              colors: [Colors.black12, Colors.black87],
+                              colors: [Colors.black12, Color(0xff1c1c1c)],
                             ),
                           ),
                         ),
