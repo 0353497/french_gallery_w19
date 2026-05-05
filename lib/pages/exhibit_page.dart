@@ -10,7 +10,12 @@ class ExhibitPage extends StatefulWidget {
 }
 
 class _ExhibitPageState extends State<ExhibitPage> {
-  final PageController pageController = PageController(initialPage: 1);
+  static const double cardSpacing = 50;
+  final PageController pageController = PageController(
+    initialPage: 1,
+    viewportFraction: .7,
+  );
+  double currentPage = 1.0;
   int get selectedIndex {
     if (!pageController.hasClients) {
       return pageController.initialPage;
@@ -19,6 +24,7 @@ class _ExhibitPageState extends State<ExhibitPage> {
   }
 
   String comment = "";
+  String nextComment = "";
   late List<dynamic> artworks;
   bool isLoading = true;
 
@@ -35,15 +41,25 @@ class _ExhibitPageState extends State<ExhibitPage> {
         if (mounted && artworks.isNotEmpty) {
           setState(() {
             comment = artworks[selectedIndex]["comment"] ?? "";
+            nextComment = comment;
           });
         }
       });
     });
 
     pageController.addListener(() {
-      if (artworks.isNotEmpty && pageController.hasClients) {
+      if (pageController.hasClients && artworks.isNotEmpty) {
         setState(() {
-          comment = artworks[selectedIndex]["comment"] ?? "";
+          currentPage = pageController.page ?? currentPage;
+          final index = selectedIndex;
+          final nextIndex = index + 1;
+
+          comment = artworks[index]["comment"] ?? "";
+          if (nextIndex < artworks.length) {
+            nextComment = artworks[nextIndex]["comment"] ?? "";
+          } else {
+            nextComment = comment;
+          }
         });
       }
     });
@@ -58,60 +74,76 @@ class _ExhibitPageState extends State<ExhibitPage> {
       );
     }
 
-    double cardWidth = Get.width - 100;
+    double cardWidth = Get.width - cardSpacing;
 
     return Scaffold(
       backgroundColor: Color(0xff1c1c1c),
       body: Column(
         children: [
-          Center(
-            child: SizedBox(
-              width: cardWidth,
-              height: Get.height * .65,
-              child: AnimatedBuilder(
-                animation: pageController,
-                builder: (context, child) {
-                  final double baseOffset = pageController.hasClients
-                      ? pageController.offset
-                      : (pageController.initialPage * cardWidth);
+          Expanded(
+            child: Center(
+              child: SizedBox(
+                width: cardWidth,
+                height: Get.height * .65,
+                child: AnimatedBuilder(
+                  animation: pageController,
+                  builder: (context, child) {
+                    return PageView.builder(
+                      clipBehavior: Clip.none,
+                      pageSnapping: true,
+                      controller: pageController,
+                      physics: BouncingScrollPhysics(),
+                      itemCount: artworks.length,
+                      itemBuilder: (context, index) {
+                        double delta = index - currentPage;
+                        double rotation = delta.clamp(-1.5, 1.5);
+                        double translateY = 20 * delta.abs();
+                        double offsetX = 130 * delta;
 
-                  return PageView(
-                    clipBehavior: Clip.none,
-                    pageSnapping: true,
-                    controller: pageController,
-                    physics: BouncingScrollPhysics(),
-                    children: [
-                      Transform.rotate(
-                        angle: (-baseOffset / cardWidth),
-                        child: FirstCard(
-                          title: artworks.first["title"],
-                          bordAt: artworks.first["born_at"],
-                          years: artworks.first["years"],
-                          image:
-                              'assets/module_c_am/media-files/images/leonardo_da_vinci/mona_lisa.jpg',
-                        ),
-                      ),
-                      SecondCard(
-                        title: artworks[1]["title"],
-                        bordAt: artworks[1]["born_at"],
-                        years: artworks[1]["years"],
-                        image:
-                            'assets/module_c_am/media-files/images/leonardo_da_vinci/lady_ermine.jpg',
-                      ),
-                      Transform.rotate(
-                        angle:
-                            ((baseOffset - cardWidth * 2) / -(cardWidth * 2)),
-                        child: FirstCard(
-                          title: artworks.last["title"],
-                          bordAt: artworks.last["born_at"],
-                          years: artworks.last["years"],
-                          image:
-                              'assets/module_c_am/media-files/images/leonardo_da_vinci/litta_madonna.jpg',
-                        ),
-                      ),
-                    ],
-                  );
-                },
+                        Widget card;
+                        final art = artworks[index];
+                        if (index == 0 || index == artworks.length - 1) {
+                          card = FirstCard(
+                            title: art["title"],
+                            bordAt: art["born_at"],
+                            years: art["years"],
+                            image: index == 0
+                                ? 'assets/module_c_am/media-files/images/leonardo_da_vinci/mona_lisa.jpg'
+                                : 'assets/module_c_am/media-files/images/leonardo_da_vinci/litta_madonna.jpg',
+                          );
+                        } else {
+                          card = SecondCard(
+                            title: art["title"],
+                            bordAt: art["born_at"],
+                            years: art["years"],
+                            image:
+                                art["image"] ??
+                                'assets/module_c_am/media-files/images/leonardo_da_vinci/lady_ermine.jpg',
+                          );
+                        }
+
+                        return Align(
+                          alignment: Alignment(0, -0.5),
+                          child: SizedBox(
+                            width: cardWidth,
+                            child: Transform.rotate(
+                              angle: rotation * 0.1,
+                              child: Transform.translate(
+                                offset: Offset(offsetX, translateY),
+                                child: OverflowBox(
+                                  alignment: Alignment.center,
+                                  minWidth: cardWidth,
+                                  maxWidth: cardWidth,
+                                  child: card,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
+                      },
+                    );
+                  },
+                ),
               ),
             ),
           ),
@@ -130,10 +162,10 @@ class _ExhibitPageState extends State<ExhibitPage> {
               Center(
                 child: Padding(
                   padding: const EdgeInsets.all(48.0),
-                  child: Text(
-                    comment,
-                    style: TextStyle(color: Colors.white, fontSize: 18),
-                    textAlign: TextAlign.center,
+                  child: _ScrollBasedCommentAnimation(
+                    currentComment: comment,
+                    nextComment: nextComment,
+                    scrollProgress: currentPage - selectedIndex.toDouble(),
                   ),
                 ),
               ),
@@ -162,8 +194,8 @@ class FirstCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.only(
-        bottomLeft: Radius.circular(64),
-        bottomRight: Radius.circular(64),
+        bottomLeft: Radius.circular(256),
+        bottomRight: Radius.circular(256),
       ),
       child: Column(
         children: [
@@ -221,8 +253,8 @@ class SecondCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.only(
-        topLeft: Radius.circular(64),
-        topRight: Radius.circular(64),
+        topLeft: Radius.circular(256),
+        topRight: Radius.circular(256),
       ),
       child: Column(
         children: [
@@ -260,6 +292,55 @@ class SecondCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _ScrollBasedCommentAnimation extends StatelessWidget {
+  final String currentComment;
+  final String nextComment;
+  final double scrollProgress;
+
+  const _ScrollBasedCommentAnimation({
+    required this.currentComment,
+    required this.nextComment,
+    required this.scrollProgress,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    // Clamp scroll progress between 0 and 1
+    final progress = scrollProgress.clamp(0.0, 1.0);
+    final animationCurve = Curves.easeOutCubic.transform(progress);
+
+    return Stack(
+      alignment: Alignment.center,
+      children: [
+        // Current comment fading out and sliding up
+        Opacity(
+          opacity: 1.0 - animationCurve,
+          child: Transform.translate(
+            offset: Offset(0, -20 * animationCurve),
+            child: Text(
+              currentComment,
+              style: const TextStyle(color: Colors.white, fontSize: 18),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+        // Next comment fading in and sliding up
+        Opacity(
+          opacity: animationCurve,
+          child: Transform.translate(
+            offset: Offset(0, 20 * (1.0 - animationCurve)),
+            child: Text(
+              nextComment,
+              style: const TextStyle(color: Colors.white, fontSize: 18),
+              textAlign: TextAlign.center,
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
