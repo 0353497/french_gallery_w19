@@ -58,27 +58,31 @@ class _ExhibitPageState extends State<ExhibitPage> {
       );
     }
 
+    double cardWidth = Get.width - 100;
+
     return Scaffold(
       backgroundColor: Color(0xff1c1c1c),
       body: Column(
         children: [
           Center(
             child: SizedBox(
-              width: Get.width - 100,
+              width: cardWidth,
               height: Get.height * .65,
               child: AnimatedBuilder(
                 animation: pageController,
                 builder: (context, child) {
                   final double baseOffset = pageController.hasClients
                       ? pageController.offset
-                      : (pageController.initialPage * Get.width);
+                      : (pageController.initialPage * cardWidth);
 
                   return PageView(
+                    clipBehavior: Clip.none,
+                    pageSnapping: true,
                     controller: pageController,
                     physics: BouncingScrollPhysics(),
                     children: [
                       Transform.rotate(
-                        angle: (-baseOffset / Get.width),
+                        angle: (-baseOffset / cardWidth),
                         child: FirstCard(
                           title: artworks.first["title"],
                           bordAt: artworks.first["born_at"],
@@ -95,7 +99,8 @@ class _ExhibitPageState extends State<ExhibitPage> {
                             'assets/module_c_am/media-files/images/leonardo_da_vinci/lady_ermine.jpg',
                       ),
                       Transform.rotate(
-                        angle: ((baseOffset - Get.width * 2) / Get.width),
+                        angle:
+                            ((baseOffset - cardWidth * 2) / -(cardWidth * 2)),
                         child: FirstCard(
                           title: artworks.last["title"],
                           bordAt: artworks.last["born_at"],
