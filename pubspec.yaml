@@ -28,6 +28,11 @@ flutter:
   - assets/module_c_am/media-files/icons/
   - assets/module_c_am/media-files/data/
   - assets/module_c_am/media-files/images/
+  - assets/module_c_am/media-files/images/leonardo_da_vinci/
+  - assets/module_c_am/media-files/images/gustav_klimt/
+  - assets/module_c_am/media-files/images/michelangelo/
+
+
   fonts:
     - family: Optima
       fonts:
