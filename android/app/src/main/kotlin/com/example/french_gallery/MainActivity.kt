@@ -1,4 +1,4 @@
-package com.example.french_gallery
+package edu.ws2024.cNiek.am
 
 import io.flutter.embedding.android.FlutterActivity
 

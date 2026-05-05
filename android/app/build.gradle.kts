@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "com.example.french_gallery"
+    namespace = "edu.ws2024.cNiek.am"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 

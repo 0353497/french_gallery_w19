@@ -64,12 +64,15 @@ class _ExhibitPageState extends State<ExhibitPage> {
                 controller: pageController,
                 physics: BouncingScrollPhysics(),
                 children: [
-                  FirstCard(
-                    title: artworks.first["title"],
-                    bordAt: artworks.first["born_at"],
-                    years: artworks.first["years"],
-                    image:
-                        'assets/module_c_am/media-files/images/leonardo_da_vinci/mona_lisa.jpg',
+                  Transform.rotate(
+                    angle: (-pageController.offset / Get.width),
+                    child: FirstCard(
+                      title: artworks.first["title"],
+                      bordAt: artworks.first["born_at"],
+                      years: artworks.first["years"],
+                      image:
+                          'assets/module_c_am/media-files/images/leonardo_da_vinci/mona_lisa.jpg',
+                    ),
                   ),
                   SecondCard(
                     title: artworks[1]["title"],
@@ -78,12 +81,18 @@ class _ExhibitPageState extends State<ExhibitPage> {
                     image:
                         'assets/module_c_am/media-files/images/leonardo_da_vinci/lady_ermine.jpg',
                   ),
-                  FirstCard(
-                    title: artworks.last["title"],
-                    bordAt: artworks.last["born_at"],
-                    years: artworks.last["years"],
-                    image:
-                        'assets/module_c_am/media-files/images/leonardo_da_vinci/litta_madonna.jpg',
+                  Transform.rotate(
+                    angle:
+                        ((pageController.offset -
+                            Get.width * pageController.offset) /
+                        Get.width),
+                    child: FirstCard(
+                      title: artworks.last["title"],
+                      bordAt: artworks.last["born_at"],
+                      years: artworks.last["years"],
+                      image:
+                          'assets/module_c_am/media-files/images/leonardo_da_vinci/litta_madonna.jpg',
+                    ),
                   ),
                 ],
               ),
@@ -105,7 +114,7 @@ class _ExhibitPageState extends State<ExhibitPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(48.0),
                   child: Text(
-                    "it is a captivating image of exquisite elegance and reveals the artisic genius of Leonardo's incomprearable creative mind",
+                    comment,
                     style: TextStyle(color: Colors.white, fontSize: 18),
                     textAlign: TextAlign.center,
                   ),
